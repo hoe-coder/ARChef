@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 848409ee8ba454f42a5ddff137688a27, type: 3}
+  m_Name: Image Library
+  m_EditorClassIdentifier: Unity.XR.ARSubsystems::UnityEngine.XR.ARSubsystems.XRReferenceImageLibrary
+  m_GuidLow: 5429703726281187658
+  m_GuidHigh: 184496412809994881
+  m_DataStore:
+    m_Storage: []
+  m_Images:
+  - m_SerializedGuid:
+      m_GuidLow: 4983191920007786869
+      m_GuidHigh: 7614227894780929931
+    m_SerializedTextureGuid:
+      m_GuidLow: 11888303416754190622
+      m_GuidHigh: 9610946019136456216
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: onion
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 4743986832343807792
+      m_GuidHigh: 1858879148680096649
+    m_SerializedTextureGuid:
+      m_GuidLow: 14175718464478607785
+      m_GuidHigh: 13337296666670829531
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: sellerie
+    m_Texture: {fileID: 0}
