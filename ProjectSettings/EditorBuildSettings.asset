@@ -4,8 +4,22 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/Initial.unity
+    guid: f758ea5852778454fabd1599d4552f9f
+  - enabled: 1
+    path: Assets/Scenes/AddView.unity
+    guid: 184bbadc4f73e4f7fae79f1ce0ec1646
+  - enabled: 1
+    path: Assets/Scenes/SearchView.unity
+    guid: 68315011bc8c84327ad0c03ffa8e49e8
   m_configObjects:
     UnityEditor.XR.ARKit.ARKitSettings: {fileID: 11400000, guid: 37469c07a507641f299038767cf66420, type: 2}
+    com.unity.adaptivePerformance.basic.provider_settings: {fileID: 11400000, guid: 14e9446e728f24d12a779cd624fd3c6d, type: 2}
+    com.unity.adaptiveperformance.loader_settings: {fileID: 11400000, guid: 43fab265747894ef7aef2f93ad4cf487, type: 2}
+    com.unity.adaptiveperformance.simulator.provider_settings: {fileID: 11400000, guid: bb9d2b1b7911543f2b5884d3b234069f, type: 2}
+    com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 75185657e0e6044fe834974525438ed9, type: 2}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 4b05ba994490b419aad5ce3a1b4dc6d5, type: 2}
   m_UseUCBPForAssetBundles: 0

@@ -2,10 +2,11 @@
   "dependencies": {
     "com.convalise.unity-material-symbols": "https://github.com/convalise/unity-material-symbols.git?path=/src/UnityMaterialSymbols/Assets/MaterialSymbols",
     "com.ptc.vuforia.engine": "file:com.ptc.vuforia.engine-11.4.4.tgz",
+    "com.unity.ai.inference": "2.6.1",
+    "com.unity.device-simulator.devices": "1.0.1",
     "com.unity.multiplayer.center": "1.0.1",
     "com.unity.xr.arkit": "6.3.5",
     "com.unity.modules.accessibility": "1.0.0",
-    "com.unity.modules.adaptiveperformance": "1.0.0",
     "com.unity.modules.ai": "1.0.0",
     "com.unity.modules.androidjni": "1.0.0",
     "com.unity.modules.animation": "1.0.0",
