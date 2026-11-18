@@ -37,7 +37,11 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
     private VuforiaApplication app;
     private bool formatReady;
     private bool inferenceFailed;
+    [SerializeField, Min(0f)] private float detectionHoldSeconds = 0.75f;
     private float nextRun;
+    private float lastDetectionTime = float.NegativeInfinity;
+
+    public event Action<Texture2D, Detection> BestDetectionReady;
 
     public readonly struct Detection
     {
@@ -109,6 +113,7 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
         var behaviour = VuforiaBehaviour.Instance;
         formatReady = behaviour != null && behaviour.CameraDevice.SetFrameFormat(Format, true);
         nextRun = 0f;
+        lastDetectionTime = float.NegativeInfinity;
 
         if (!formatReady)
             Debug.LogError("Vuforia could not provide RGB888 camera frames.", this);
@@ -136,8 +141,7 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
             return;
         }
 
-        // flipY = false: Vuforia's buffer already matches Unity's texture orientation
-        frame.CopyToTexture(cameraFrame, false);
+        frame.CopyToTexture(cameraFrame, true);
         overlay.SetPreview(cameraFrame);
 
         if (requiredTarget != null && requiredTarget.TargetStatus.Status != Status.TRACKED)
@@ -164,7 +168,16 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
 
             using var scores = output.ReadbackAndClone();
             Decode(scores);
-            overlay.ShowDetections(visible);
+            if (visible.Count > 0)
+            {
+                lastDetectionTime = Time.unscaledTime;
+                overlay.ShowDetections(visible);
+                BestDetectionReady?.Invoke(cameraFrame, visible[0]);
+            }
+            else if (Time.unscaledTime - lastDetectionTime >= detectionHoldSeconds)
+            {
+                overlay.ClearDetections();
+            }
         }
         catch (Exception error)
         {

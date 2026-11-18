@@ -7,10 +7,9 @@ using UnityEngine.UI;
 public sealed class DetectionOverlay : MonoBehaviour
 {
     [SerializeField] private TMP_FontAsset labelFont;
+    [SerializeField, Min(12f)] private float labelFontSize = 36f;
     [SerializeField] private TMP_Text saveStatus;
     [SerializeField] private Color boxColor = new(0.4f, 1f, 0.35f);
-    [Tooltip("Debug only: draws the frame YOLO sees on top of Vuforia's camera view.")]
-    [SerializeField] private bool showDebugPreview = false;
 
     public const string SavedLabelsKey = "LiveDetection.SavedLabels";
 
@@ -42,10 +41,8 @@ public sealed class DetectionOverlay : MonoBehaviour
         if (!Mathf.Approximately(fitter.aspectRatio, aspect))
             fitter.aspectRatio = aspect;
 
-        // Vuforia already renders the camera background. Only draw the frame
-        // when debugging; the boxes are children and stay visible either way.
-        preview.texture = showDebugPreview ? texture : null;
-        preview.enabled = showDebugPreview;
+        preview.texture = texture;
+        preview.enabled = true;
     }
 
     public void ShowDetections(IReadOnlyList<VuforiaYoloDetector.Detection> detections)
@@ -68,6 +65,8 @@ public sealed class DetectionOverlay : MonoBehaviour
             box.offsetMax = Vector2.zero;
             box.gameObject.SetActive(true);
 
+            captions[i].fontSize = labelFontSize;
+            captions[i].rectTransform.sizeDelta = new Vector2(labelFontSize * 12f, labelFontSize * 1.5f);
             captions[i].text = $"{detection.Label} {detection.Score:P0}";
             currentLabels.Add(detection.Label);
         }
@@ -96,13 +95,12 @@ public sealed class DetectionOverlay : MonoBehaviour
 
         caption.color = boxColor;
         caption.raycastTarget = false;
-        caption.fontSize = 22;
+        caption.textWrappingMode = TextWrappingModes.NoWrap;
         caption.overflowMode = TextOverflowModes.Overflow;
         caption.rectTransform.anchorMin = new Vector2(0, 1);
         caption.rectTransform.anchorMax = new Vector2(0, 1);
         caption.rectTransform.pivot = new Vector2(0, 1);
         caption.rectTransform.anchoredPosition = new Vector2(4, -3);
-        caption.rectTransform.sizeDelta = new Vector2(240, 30);
         captions.Add(caption);
     }
 
