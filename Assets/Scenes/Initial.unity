@@ -735,7 +735,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aaa6e3845aa6b4680ad8ca2e34512e08, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VuforiaYoloDetector
-  model: {fileID: 5022602860645237092, guid: 0833b5791283841af85b207081604579, type: 3}
+  model: {fileID: 5022602860645237092, guid: c30592c7b5f3d4d97b890fe49eb741c6, type: 3}
   classNames: {fileID: 4900000, guid: fcd9a30fb91564fe2b6ccc3cdbe2fec9, type: 3}
   overlay: {fileID: 843973483}
   requiredTarget: {fileID: 2078560754}
@@ -756,6 +756,7 @@ MonoBehaviour:
   - pizza
   - donut
   - cake
+  detectionHoldSeconds: 0.75
 --- !u!114 &966646932
 MonoBehaviour:
   m_ObjectHideFlags: 0
