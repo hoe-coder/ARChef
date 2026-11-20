@@ -22,6 +22,8 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
         "carrot", "hot dog", "pizza", "donut", "cake"
     };
 
+    [SerializeField, Range(0.3f, 1f)] private float centerCropFraction = 0.7f;
+
     private const int InputSize = 640;
     private const int Predictions = 8400;
     private const int Classes = 80;
@@ -34,6 +36,7 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
     private Worker worker;
     private Tensor<float> input;
     private Texture2D cameraFrame;
+    private RenderTexture inferenceFrame;
     private VuforiaApplication app;
     private bool formatReady;
     private bool inferenceFailed;
@@ -93,6 +96,8 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
             worker = new Worker(ModelLoader.Load(model), backend);
             input = new Tensor<float>(new TensorShape(1, 3, InputSize, InputSize));
             cameraFrame = new Texture2D(2, 2, TextureFormat.RGB24, false);
+            inferenceFrame = new RenderTexture(InputSize, InputSize, 0,
+                RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
             inferenceFailed = false;
             app = VuforiaApplication.Instance;
             app.OnVuforiaStarted += RegisterCameraFormat;
@@ -122,7 +127,8 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
     private void CameraStopped()
     {
         formatReady = false;
-        overlay.ClearPreview();
+        if (overlay != null)
+            overlay.ClearPreview();
     }
 
     private void Update()
@@ -157,7 +163,11 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
         nextRun = Time.unscaledTime + interval;
         try
         {
-            TextureConverter.ToTensor(cameraFrame, input);
+            float cropSize = Mathf.Min(cameraFrame.width, cameraFrame.height) * centerCropFraction;
+            var scale = new Vector2(cropSize / cameraFrame.width, cropSize / cameraFrame.height);
+            var offset = (Vector2.one - scale) * 0.5f;
+            Graphics.Blit(cameraFrame, inferenceFrame, scale, offset);
+            TextureConverter.ToTensor(inferenceFrame, input);
             worker.Schedule(input);
             if (worker.PeekOutput() is not Tensor<float> output ||
                 !output.shape.Equals(new TensorShape(1, Classes + 4, Predictions)))
@@ -167,7 +177,8 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
             }
 
             using var scores = output.ReadbackAndClone();
-            Decode(scores);
+            // A centered crop has the same offset measured from the top or bottom.
+            Decode(scores, new Rect(offset, scale));
             if (visible.Count > 0)
             {
                 lastDetectionTime = Time.unscaledTime;
@@ -187,7 +198,7 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
         }
     }
 
-    private void Decode(Tensor<float> output)
+    private void Decode(Tensor<float> output, Rect crop)
     {
         candidates.Clear();
         visible.Clear();
@@ -218,7 +229,14 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
                 Mathf.Clamp01(centerX + halfWidth), Mathf.Clamp01(centerY + halfHeight));
 
             if (bounds.width > 0f && bounds.height > 0f)
-                candidates.Add(new Detection(bounds, bestClass, labels[bestClass], bestScore));
+            {
+                var frameBounds = new Rect(
+                    crop.x + bounds.x * crop.width,
+                    crop.y + bounds.y * crop.height,
+                    bounds.width * crop.width,
+                    bounds.height * crop.height);
+                candidates.Add(new Detection(frameBounds, bestClass, labels[bestClass], bestScore));
+            }
         }
 
         candidates.Sort((a, b) => b.Score.CompareTo(a.Score));
@@ -267,5 +285,8 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
         if (cameraFrame != null)
             Destroy(cameraFrame);
         cameraFrame = null;
+        if (inferenceFrame != null)
+            Destroy(inferenceFrame);
+        inferenceFrame = null;
     }
 }

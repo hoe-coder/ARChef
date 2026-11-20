@@ -122,7 +122,10 @@ public sealed class DetectionOverlay : MonoBehaviour
     {
         currentLabels.Clear();
         foreach (var box in boxes)
-            box.gameObject.SetActive(false);
+        {
+            if (box != null)
+                box.gameObject.SetActive(false);
+        }
     }
 
     public void ClearPreview()

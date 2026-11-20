@@ -120,7 +120,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 5937775153252902157}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 7482289236223076639}
+        m_TargetAssemblyTypeName: NavigationScript, Assembly-CSharp
+        m_MethodName: NavigateTo
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: search-view
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &1911169212257056490
 GameObject:
   m_ObjectHideFlags: 0
@@ -234,10 +246,10 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 6906975854849862710}
   - {fileID: 5171816990028155465}
   - {fileID: 4550859323830407317}
   - {fileID: 2096806085900945388}
-  - {fileID: 6906975854849862710}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -403,7 +415,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 4390002826746558591}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 7482289236223076639}
+        m_TargetAssemblyTypeName: NavigationScript, Assembly-CSharp
+        m_MethodName: NavigateTo
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: add-view
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &3277948434482641876
 GameObject:
   m_ObjectHideFlags: 0
@@ -690,7 +714,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 764406936420686871}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 7482289236223076639}
+        m_TargetAssemblyTypeName: NavigationScript, Assembly-CSharp
+        m_MethodName: NavigateTo
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: initial
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &8502170312878312292
 GameObject:
   m_ObjectHideFlags: 0
