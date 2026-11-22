@@ -45,7 +45,13 @@ public static class SceneNavigation
         string input = scene.Trim().Replace('\\', '/');
         bool isPath = input.Contains("/");
         bool isFilename = input.EndsWith(".unity", StringComparison.OrdinalIgnoreCase);
-        string slug = ToSlugKey(input);
+        string slug = ToSlugKey(input) switch
+        {
+            "initial" => "viewinitial",
+            "addview" => "viewadd",
+            "searchview" => "viewsearch",
+            var key => key
+        };
         int match = -1;
 
         for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)

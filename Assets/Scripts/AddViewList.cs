@@ -22,7 +22,7 @@ public class AddViewList : MonoBehaviour
         TrackingDataStore.CountChanged += ShowCount;
 
         foreach (var item in TrackingDataStore.TrackedItems)
-            ShowCount(item.Key, item.Value);
+            ShowCount(item.Key.ToUpper(), item.Value);
     }
 
     private void OnDisable()

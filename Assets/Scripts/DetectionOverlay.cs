@@ -156,6 +156,9 @@ public sealed class DetectionOverlay : MonoBehaviour
         PlayerPrefs.SetString(SavedLabelsKey, JsonUtility.ToJson(snapshot));
         PlayerPrefs.Save();
 
+        foreach (string label in snapshot.labels)
+            TrackingDataStore.Add(label);
+
         if (saveStatus != null)
             saveStatus.text = $"Saved {snapshot.labels.Length} labels";
     }

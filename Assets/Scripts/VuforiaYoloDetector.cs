@@ -24,6 +24,7 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
 
     [SerializeField, Range(0.3f, 1f)] private float centerCropFraction = 0.7f;
 
+    private const float TrackingConfidence = 0.7f;
     private const int InputSize = 640;
     private const int Predictions = 8400;
     private const int Classes = 80;
@@ -31,6 +32,8 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
 
     private readonly List<Detection> candidates = new();
     private readonly List<Detection> visible = new();
+    private readonly Dictionary<int, float> lastSeenTrackedClasses = new();
+
     private string[] labels;
     private bool[] groceryClasses;
     private Worker worker;
@@ -127,6 +130,7 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
     private void CameraStopped()
     {
         formatReady = false;
+        lastSeenTrackedClasses.Clear();
         if (overlay != null)
             overlay.ClearPreview();
     }
@@ -183,6 +187,7 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
             {
                 lastDetectionTime = Time.unscaledTime;
                 overlay.ShowDetections(visible);
+                RecordTrackedLabels(lastDetectionTime);
                 BestDetectionReady?.Invoke(cameraFrame, visible[0]);
             }
             else if (Time.unscaledTime - lastDetectionTime >= detectionHoldSeconds)
@@ -195,6 +200,25 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
             inferenceFailed = true;
             overlay.ClearDetections();
             Debug.LogException(error, this);
+        }
+    }
+
+    private void RecordTrackedLabels(float now)
+    {
+        foreach (var detection in visible)
+        {
+            if (lastSeenTrackedClasses.TryGetValue(detection.ClassIndex, out float lastSeen) &&
+                now - lastSeen <= Mathf.Max(interval, detectionHoldSeconds))
+            {
+                lastSeenTrackedClasses[detection.ClassIndex] = now;
+                continue;
+            }
+
+            if (detection.Score >= TrackingConfidence)
+            {
+                lastSeenTrackedClasses[detection.ClassIndex] = now;
+                TrackingDataStore.Add(detection.Label);
+            }
         }
     }
 
@@ -278,6 +302,7 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
         if (overlay != null)
             overlay.ClearPreview();
 
+        lastSeenTrackedClasses.Clear();
         worker?.Dispose();
         worker = null;
         input?.Dispose();
