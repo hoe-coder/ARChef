@@ -1,0 +1,53 @@
+apple
+orange
+banana
+tomato
+tangerine
+broccoli
+lemon
+pumpkin
+carrot
+strawberry
+pepper
+grapes
+pear
+potato
+sausage
+cucumber
+mango
+chicken
+onion
+ice cream
+plum
+watermelon
+cabbage
+pine apple
+peach
+green beans
+garlic
+avocado
+kiwi fruit
+cherry
+green vegetables
+nuts
+corn
+eggplant
+dates
+hamimelon
+lettuce
+meat balls
+pomegranate
+coconut
+mushroom
+cheese
+pomelo
+papaya
+green onion
+steak
+radish
+red cabbage
+mangosteen
+pitaya
+okra
+durian
+asparagus

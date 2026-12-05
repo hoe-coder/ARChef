@@ -7,6 +7,7 @@ using Vuforia;
 public sealed class VuforiaYoloDetector : MonoBehaviour
 {
     [SerializeField] private ModelAsset model;
+    [Tooltip("Full Objects365 class list in the model's output order.")]
     [SerializeField] private TextAsset classNames;
     [SerializeField] private DetectionOverlay overlay;
     [SerializeField] private ImageTargetBehaviour requiredTarget;
@@ -14,20 +15,25 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
     [SerializeField, Min(0.05f)] private float interval = 0.2f;
     [SerializeField, Range(0.01f, 1f)] private float confidence = 0.4f;
     [SerializeField, Range(0f, 1f)] private float overlapThreshold = 0.45f;
-    [SerializeField, Min(1)] private int maxBoxes = 30;
-
+    [SerializeField, Min(1)] private int maxBoxes = 1;
+    [Tooltip("Subset of model class names the detector may report.")]
     [SerializeField] private string[] groceryLabels =
     {
-        "bottle", "banana", "apple", "sandwich", "orange", "broccoli",
-        "carrot", "hot dog", "pizza", "donut", "cake"
+        "apple", "orange", "banana", "tomato", "tangerine", "broccoli",
+        "lemon", "pumpkin", "carrot", "strawberry", "pepper", "grapes",
+        "pear", "potato", "sausage", "cucumber", "mango", "chicken",
+        "onion", "ice cream", "plum", "watermelon", "cabbage", "pine apple",
+        "peach", "green beans", "garlic", "avocado", "kiwi fruit", "cherry",
+        "green vegetables", "nuts", "corn", "eggplant", "dates", "hamimelon",
+        "lettuce", "meat balls", "pomegranate", "coconut", "mushroom", "cheese",
+        "pomelo", "green onion", "steak", "radish", "red cabbage",
+        "mangosteen", "pitaya", "okra", "durian", "asparagus"
     };
-
     [SerializeField, Range(0.3f, 1f)] private float centerCropFraction = 0.7f;
-
     private const float TrackingConfidence = 0.7f;
     private const int InputSize = 640;
     private const int Predictions = 8400;
-    private const int Classes = 80;
+    private const int ModelClassCount = 365;
     private const PixelFormat Format = PixelFormat.RGB888;
 
     private readonly List<Detection> candidates = new();
@@ -78,9 +84,10 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
         for (int i = 0; i < labels.Length; i++)
             labels[i] = labels[i].Trim().TrimStart('\uFEFF');
 
-        if (labels.Length != Classes || Array.Exists(labels, string.IsNullOrWhiteSpace))
+        if (labels.Length != ModelClassCount || Array.Exists(labels, string.IsNullOrWhiteSpace))
         {
-            Debug.LogError("Use the matching class list with 80 labels in model output order.", this);
+            Debug.LogError($"Class Names must contain all {ModelClassCount} Objects365 labels in model output order. " +
+                $"Check the assigned text asset '{classNames.name}' ({labels.Length} lines).", this);
             enabled = false;
             return;
         }
@@ -174,10 +181,10 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
             TextureConverter.ToTensor(inferenceFrame, input);
             worker.Schedule(input);
             if (worker.PeekOutput() is not Tensor<float> output ||
-                !output.shape.Equals(new TensorShape(1, Classes + 4, Predictions)))
+                !output.shape.Equals(new TensorShape(1, ModelClassCount + 4, Predictions)))
             {
                 throw new InvalidOperationException(
-                    "Expected YOLOv8n output [1, 84, 8400]. Use the ONNX linked in the setup guide.");
+                    $"Expected YOLO26 Objects365 output [1, {ModelClassCount + 4}, {Predictions}].");
             }
 
             using var scores = output.ReadbackAndClone();
@@ -231,7 +238,7 @@ public sealed class VuforiaYoloDetector : MonoBehaviour
         {
             int bestClass = 0;
             float bestScore = output[0, 4, i];
-            for (int c = 1; c < Classes; c++)
+            for (int c = 1; c < ModelClassCount; c++)
             {
                 float score = output[0, 4 + c, i];
                 if (score > bestScore)

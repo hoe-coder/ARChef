@@ -31,7 +31,6 @@ public class ARRecipeGuide : MonoBehaviour
     [Tooltip("Where the 3D model is placed. Empty = floats in front of the camera.")]
     public Transform anchor;
     public float fallbackDistance = 0.6f;
-    [SerializeField] private RectTransform bottomNavigation;
     [Tooltip("Type a recipe name here to start it automatically in Play mode (for testing).")]
     public string testRecipeOnStart = "";
 
@@ -227,6 +226,10 @@ public class ARRecipeGuide : MonoBehaviour
         if (btn == null)
         {
             btn = new GUIStyle(GUI.skin.button) { fontSize = 18, wordWrap = true };
+            btn.normal.textColor = Color.white;
+            btn.hover.textColor = Color.white;
+            btn.active.textColor = Color.white;
+            btn.focused.textColor = Color.white;
             lbl = new GUIStyle(GUI.skin.label)
             {
                 fontSize = 18,
@@ -239,18 +242,15 @@ public class ARRecipeGuide : MonoBehaviour
         float scale = Mathf.Min(Screen.height / 900f, Screen.width / 360f);
         float width = Screen.width / scale;
         float height = Screen.height / scale;
+        const float buttonBottomOffsetPixels = 30f;
+        const float buttonHeight = 40f;
         const float margin = 10f;
         const float panelHeight = 168f;
         float panelWidth = Mathf.Min(520f, width - 2f * margin);
         float panelLeft = (width - panelWidth) * 0.5f;
-        float panelBottom = height * 0.82f;
-        if (bottomNavigation != null && bottomNavigation.gameObject.activeInHierarchy)
-        {
-            Vector3 topEdge = bottomNavigation.TransformPoint(0f, bottomNavigation.rect.yMax, 0f);
-            float navigationTop = Screen.height - RectTransformUtility.WorldToScreenPoint(null, topEdge).y;
-            panelBottom = Mathf.Min(panelBottom, navigationTop / scale - margin);
-        }
-        float panelTop = panelBottom - panelHeight;
+        float buttonBottom = height - buttonBottomOffsetPixels / scale;
+        float buttonY = buttonBottom - buttonHeight;
+        float panelTop = buttonBottom + margin - panelHeight;
         float x = panelLeft + margin;
         float contentWidth = panelWidth - 2f * margin;
 
@@ -270,21 +270,28 @@ public class ARRecipeGuide : MonoBehaviour
                 $"Timer {left / 60:00}:{left % 60:00}", lbl);
         }
 
-        float buttonY = panelTop + panelHeight - margin - 40f;
         float buttonWidth = (contentWidth - 2f * margin) / 3f;
         bool last = idx == steps.Count - 1;
+        Color previousBackgroundColor = GUI.backgroundColor;
+        GUI.backgroundColor = new Color32(0, 102, 255, 255);
         GUI.enabled = wasEnabled && idx > 0;
-        if (GUI.Button(new Rect(x, buttonY, buttonWidth, 40f), "Back", btn)) Back();
+        if (GUI.Button(new Rect(x, buttonY, buttonWidth, buttonHeight), "Back", btn)) Back();
         GUI.enabled = wasEnabled;
-        if (GUI.Button(new Rect(x + buttonWidth + margin, buttonY, buttonWidth, 40f),
-            last ? "Done" : "Next", btn)) Next();
-        if (GUI.Button(new Rect(x + 2f * (buttonWidth + margin), buttonY, buttonWidth, 40f),
+        if (GUI.Button(new Rect(x + buttonWidth + margin, buttonY, buttonWidth, buttonHeight),
+            last ? "Done" : "Next", btn))
+        {
+            Next();
+            if (last)
+                SceneManager.LoadScene("ViewInitial");
+        }
+        if (GUI.Button(new Rect(x + 2f * (buttonWidth + margin), buttonY, buttonWidth, buttonHeight),
             "Close", btn))
         {
             Close(); 
             SceneManager.LoadScene("ViewSearch");
         }
 
+        GUI.backgroundColor = previousBackgroundColor;
         GUI.matrix = previousMatrix;
     }
 
@@ -305,6 +312,14 @@ public class ARRecipeGuide : MonoBehaviour
         d["Chicken Tacos"] = new List<GuideStep> {
             S("Chop the onion and tomato for the salsa.", StepViz.Chop, 0), S("Fry the chicken in a pan.", StepViz.Stir, 300), S("Mix the salsa.", StepViz.Mix, 0),
             S("Add everything to the tortilla, top with cheese.", StepViz.Add, 0), S("Serve!", StepViz.Serve, 0) };
+       d["Banana Cookies"] = new List<GuideStep> {
+            S("Preheat the oven to 175°C (350°F). Line a baking tray with parchment paper.", StepViz.Heat, 0),
+            S("Mash 2 ripe bananas in a bowl.", StepViz.Mix, 0),
+            S("Stir in 1 cup of rolled oats and 1/4 cup of chocolate chips.", StepViz.Mix, 0),
+            S("Scoop 12 portions onto the tray and flatten each slightly.", StepViz.Add, 0),
+            S("Bake for 15 minutes, until the edges are lightly golden.", StepViz.Heat, 900),
+            S("Let the cookies cool on the tray for 5 minutes before serving.", StepViz.Serve, 300)
+        };
         return d;
     }
 }
