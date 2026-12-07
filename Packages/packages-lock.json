@@ -9,16 +9,6 @@
       },
       "hash": "6cecd3dc87c25542b82e8111684ffd816802d264"
     },
-    "com.ptc.vuforia.engine": {
-      "version": "file:com.ptc.vuforia.engine-11.4.4.tgz",
-      "depth": 0,
-      "source": "local-tarball",
-      "dependencies": {
-        "com.unity.ugui": "1.0.0",
-        "com.unity.inputsystem": "1.11.2",
-        "com.unity.nuget.newtonsoft-json": "3.2.1"
-      }
-    },
     "com.unity.ai.inference": {
       "version": "2.6.1",
       "depth": 0,
@@ -89,7 +79,7 @@
     },
     "com.unity.inputsystem": {
       "version": "1.20.0",
-      "depth": 1,
+      "depth": 2,
       "source": "registry",
       "dependencies": {
         "com.unity.modules.uielements": "1.0.0"
